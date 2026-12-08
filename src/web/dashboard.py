@@ -68,31 +68,34 @@ def _create_section_and_aggregation_data(sections: list[str], aggregations: list
     return items
 
 @router.get("", response_class=HTMLResponse)
-def show_dashboard_form(request: Request, route: str) -> Any:
+def show_dashboard_form(request: Request, route: str, path: str) -> Any:
     routes: list[RouteModel] = get_routes()
     route_obj: RouteModel = RouteModel(name=route, description="")
     routes_list = [{"name": route.name, "description": route.description} for route in routes]
-    sections = sorted(get_sections(route_obj), key=lambda x: int(x.split(".")[0]))
-    aggregations = get_aggregations(route_obj)
+    sections = get_sections(route_obj)[path]
+    aggregations_ = get_aggregations(route_obj)
+    aggregations = []
+    if path in aggregations_:
+        aggregations = aggregations_[path]
     # read sections and aggregations from cache
     cache = AppCache(route=route)
     default_sections = cache.get_default_sections()
     default_aggregations = cache.get_default_aggregations()
     # ---
     if not default_sections:
-        default_sections = get_dashboard_sections(route_obj)
+        default_sections = get_dashboard_sections(route_obj, path)
     if not default_aggregations:
-        default_aggregations = get_dashboard_aggregations(route_obj)
+        default_aggregations = get_dashboard_aggregations(route_obj, path)
     items: list[dict[str, Any]] = _create_section_and_aggregation_data(sections, aggregations, default_sections,
                                                                         default_aggregations)
 
     return templates.TemplateResponse(
         request=request, name="dashboardForm.html", context={"route_name": route, "routes": routes_list,
-                                                             "items": items, "jquery": True}
+                                                             "items": items, "jquery": True, "path": path,}
     )
 
 @router.post("", response_class=HTMLResponse)
-async def run_dashboard(request: Request, route: str) -> Any:
+async def run_dashboard(request: Request, route: str, path: str) -> Any:
     form = await request.form()
     sections: list[str] = []
     aggregations: list[str] = []
@@ -109,7 +112,7 @@ async def run_dashboard(request: Request, route: str) -> Any:
     routes: list[RouteModel] = get_routes()
     route_obj: RouteModel = RouteModel(name=route, description="")
     routes_list = [{"name": route.name, "description": route.description} for route in routes]
-    dashboard_obj: DashboardModel = get_dashboard(route_obj, sections=sections, aggregations=aggregations)
+    dashboard_obj: DashboardModel = get_dashboard(route_obj, path=path, sections=sections, aggregations=aggregations)
 
     return templates.TemplateResponse(
         request=request, name="dashboard.html", context={"dashboard": Dashboard.create_instance(dashboard_obj), "route_name": route,

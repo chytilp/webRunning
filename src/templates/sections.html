@@ -2,7 +2,11 @@
 {% block content %}
 <h3>Sections:</h3>
 <br/>
-{% for section in sections %}
-<div><a href="/section/{{ section }}?route={{ route_name }}">{{ section }}</a></div>
+{% for path, sections in sections.items() %}
+    <div>Path: {{ path }}</div>
+    {% for section in sections %}
+        <div style="margin-left: 50px"><a href="/section/{{ path }}/{{ section }}?route={{ route_name }}">{{ section }}</a></div>
+    {% endfor %}
+    <br/>
 {% endfor %}
 {% endblock %}

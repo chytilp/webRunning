@@ -2,7 +2,11 @@
 {% block content %}
 <h3>Aggregations:</h3>
 <br/>
-{% for aggregation in aggregations %}
-<div><a href="/aggregation/{{ aggregation }}?route={{ route_name }}">{{ aggregation }}</a></div>
+{% for path, aggregations in aggregations.items() %}
+    <div>Path: {{ path }}</div>
+    {% for aggregation in aggregations %}
+        <div style="margin-left: 50px"><a href="/aggregation/{{ path }}/{{ aggregation }}?route={{ route_name }}">{{ aggregation }}</a></div>
+    {% endfor %}
+    <br/>
 {% endfor %}
 {% endblock %}

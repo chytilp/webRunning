@@ -19,7 +19,8 @@ def show_date(request: Request, date: str, route: str) -> Any:
     training = Training.convert(date_page)
     return templates.TemplateResponse(
         request=request, name="training.html", context={"date": date, "route_name": route, "routes": routes_list,
-                                                       "training": training}
+                                                       "training": training, "get_path_sections": training.get_path_sections,
+                                                        "get_path_aggregations": training.get_path_aggregations,}
     )
 
 
@@ -28,8 +29,8 @@ def show_dates(request: Request, route: str) -> Any:
     routes: list[RouteModel] = get_routes()
     route_obj: RouteModel = RouteModel(name=route, description="")
     routes_list = [{"name": route.name, "description": route.description} for route in routes]
-    dates_page: TrainingsModel = get_dates(route_obj)
-    trainings = Trainings(dates=dates_page.dates)
+    dates: list[str] = get_dates(route_obj)
+    trainings = Trainings(dates=dates)
     values = trainings.get_items_history()
     return templates.TemplateResponse(
         request=request, name="trainings.html", context={"route_name": route, "routes": routes_list,

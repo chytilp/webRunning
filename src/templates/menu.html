@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block menu %}
+    {% if route_name is defined %}
+        <div style="display:inline-block">
+        {% for path in paths %}
+           <span><a href="/dashboard?route={{ route['name'] }}&path={{ path }}">Dashboard - {{ path }}</a></span><br/>
+        {% endfor %}
+        </div>
+        <div style="display:inline-block">
+        <span><a href="/date?route={{ route_name }}">Trainings</a></span>
+        <span><a href="/section?route={{ route_name }}">Sections</a></span>
+        <span><a href="/aggregation?route={{ route_name }}">Aggregations</a></span>
+        <span><a href="/compare?route={{ route_name }}">Compare</a></span>
+        <span><a href="/mark?route={{ route_name }}">Mark</a></span>
+        <span><a href="/aggregationCombine?route={{ route_name }}">Aggregations combine</a></span>
+        </div>
+    {% endif %}
+{% endblock %}

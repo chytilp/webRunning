@@ -1,4 +1,4 @@
-git+https://github.com/chytilp/libRunning@main
+git+https://github.com/chytilp/libRunning@add-get-tp-method
 fastapi[standard]
 python-multipart
 redis

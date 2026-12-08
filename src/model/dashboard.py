@@ -49,7 +49,7 @@ class Cell:
             grade=obj.grade,
             lost=obj.lost,
             time_convertible=obj.time_convertible,
-            less_is_best=obj.less_is_best,
+            less_is_best=obj.sort_def == "less_is_best",
         )
 
     @property
